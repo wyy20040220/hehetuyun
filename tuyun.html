@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>图云在线 - 图片视频托管 | 永久链接生成器</title>
+    <!-- Font Awesome 6 (免费图标库) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- 简洁样式，响应式设计 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header p {
+            color: #475569;
+            margin-top: 8px;
+        }
+
+        /* 上传卡片区域 */
+        .upload-card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            transition: all 0.2s;
+            border: 1px solid #e9eef3;
+        }
+
+        .upload-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 5px solid #3b82f6;
+            padding-left: 16px;
+        }
+
+        .upload-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e293b;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59,130,246,0.3);
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid #cbd5e1;
+            background: white;
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+
+        .btn-success {
+            background: #dcfce7;
+            color: #16a34a;
+            border: 1px solid #86efac;
+        }
+        .btn-success:hover {
+            background: #bbf7d0;
+            border-color: #22c55e;
+        }
+
+        .progress-area {
+            margin-top: 16px;
+            background: #eef2ff;
+            border-radius: 60px;
+            padding: 4px;
+            display: none;
+        }
+        .progress-bar {
+            background: #3b82f6;
+            height: 10px;
+            border-radius: 60px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .upload-info {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-top: 8px;
+        }
+
+        /* 文件网格 */
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin: 20px 0 16px 0;
+        }
+        .gallery-header h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        .badge {
+            background: #e2e8f0;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+        }
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .file-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #edf2f7;
+        }
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15);
+        }
+        .preview {
+            background: #f1f5f9;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            object-fit: cover;
+            width: 100%;
+            cursor: pointer;
+        }
+        .preview img, .preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .preview i {
+            font-size: 48px;
+            color: #94a3b8;
+        }
+        .file-info {
+            padding: 14px;
+        }
+        .file-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 8px;
+        }
+        .file-meta {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .url-row {
+            background: #f8fafc;
+            padding: 6px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            word-break: break-all;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+        }
+        .url-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: monospace;
+            color: #2563eb;
+        }
+        .copy-btn, .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            transition: 0.1s;
+        }
+        .copy-btn {
+            color: #3b82f6;
+        }
+        .copy-btn:hover {
+            background: #dbeafe;
+        }
+        .delete-btn {
+            color: #ef4444;
+        }
+        .delete-btn:hover {
+            background: #fee2e2;
+        }
+        .rename-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            transition: 0.1s;
+            color: #f59e0b;
+        }
+        .rename-btn:hover {
+            background: #fef3c7;
+        }
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .file-folder {
+            font-size: 0.7rem;
+            color: #3b82f6;
+            background: #dbeafe;
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        body.dark-mode .file-folder {
+            background: #1e3a5f;
+            color: #60a5fa;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 36px;
+            color: #94a3b8;
+        }
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        @media (max-width: 640px) {
+            .file-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 2s ease forwards;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .folder-hint {
+            font-size: 0.75rem;
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 4px 12px;
+            display: inline-block;
+        }
+        i.icon-margin {
+            margin-right: 4px;
+        }
+
+        /* 拖拽上传区域 */
+        .drop-zone {
+            border: 3px dashed #cbd5e1;
+            border-radius: 24px;
+            padding: 48px 24px;
+            text-align: center;
+            transition: all 0.3s;
+            background: #f8fafc;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .drop-zone.drag-over {
+            border-color: #3b82f6;
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+        .drop-zone i {
+            font-size: 64px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .drop-zone p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin: 8px 0;
+        }
+        .drop-zone .small-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* 灯箱预览 */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        .lightbox img, .lightbox video {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lightbox-close:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* 搜索和筛选栏 */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .search-box input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        .search-box i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .filter-select {
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            background: white;
+            cursor: pointer;
+            outline: none;
+        }
+        .filter-select:focus {
+            border-color: #3b82f6;
+        }
+
+        /* 批量操作栏 */
+        .batch-bar {
+            background: #3b82f6;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+        }
+        .batch-bar.active {
+            display: flex;
+        }
+        .batch-bar .selected-count {
+            font-weight: 500;
+        }
+        .batch-bar .batch-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .batch-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .batch-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .batch-btn.danger:hover {
+            background: #dc2626;
+        }
+
+        /* 复选框样式 */
+        .file-checkbox {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #cbd5e1;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .file-checkbox:hover {
+            border-color: #3b82f6;
+        }
+        .file-checkbox.selected {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+        .file-checkbox.selected::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .file-card {
+            position: relative;
+        }
+
+        /* 存储统计 */
+        .storage-stats {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #edf2f7;
+        }
+        .storage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .storage-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .storage-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 60px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .storage-fill {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            height: 100%;
+            transition: width 0.3s;
+        }
+        .storage-text {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        /* URL复制模态框 */
+        .url-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .url-modal.active {
+            display: flex;
+        }
+        .url-modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .url-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .url-modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .url-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #64748b;
+            padding: 4px 8px;
+        }
+        .url-option {
+            margin-bottom: 16px;
+        }
+        .url-option label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .url-option .url-row {
+            display: flex;
+            gap: 8px;
+        }
+        .url-option input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            background: #f8fafc;
+        }
+        .url-option button {
+            padding: 10px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .url-option button:hover {
+            background: #2563eb;
+        }
+
+        /* 暗色模式 */
+        body.dark-mode {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .upload-card,
+        body.dark-mode .file-card,
+        body.dark-mode .empty-state,
+        body.dark-mode .storage-stats,
+        body.dark-mode .url-modal-content {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        body.dark-mode .file-name,
+        body.dark-mode .upload-title,
+        body.dark-mode .gallery-header h2,
+        body.dark-mode .storage-header h3 {
+            color: #f1f5f9;
+        }
+        body.dark-mode .search-box input,
+        body.dark-mode .filter-select {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        body.dark-mode .url-row {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        body.dark-mode .url-text {
+            color: #60a5fa;
+        }
+        body.dark-mode .file-checkbox {
+            background: #1e293b;
+            border-color: #475569;
+        }
+        body.dark-mode .drop-zone {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: 0.2s;
+            z-index: 100;
+        }
+        body.dark-mode .theme-toggle {
+            background: #1e293b;
+            border-color: #334155;
+            color: #fbbf24;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* 重命名输入框 */
+        .rename-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        /* 加载更多按钮 */
+        .load-more {
+            text-align: center;
+            margin-top: 32px;
+        }
+        .load-more .btn {
+            min-width: 200px;
+        }
+
+        /* 用户认证相关样式 */
+        .user-section {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .user-info:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        body.dark-mode .user-info {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        .user-info i {
+            font-size: 20px;
+            color: #3b82f6;
+        }
+        .user-info .username {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .login-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+        }
+        .login-btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        /* 用户菜单 */
+        .user-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            padding: 8px 0;
+            min-width: 160px;
+            display: none;
+            overflow: hidden;
+        }
+        .user-menu.active {
+            display: block;
+        }
+        body.dark-mode .user-menu {
+            background: #1e293b;
+        }
+        .user-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-menu-item:hover {
+            background: #f1f5f9;
+        }
+        body.dark-mode .user-menu-item:hover {
+            background: #334155;
+        }
+        .user-menu-item i {
+            font-size: 16px;
+            color: #64748b;
+            width: 20px;
+        }
+        
+        /* 登录/注册模态框 */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-modal.active {
+            display: flex;
+        }
+        .auth-modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.dark-mode .auth-modal-content {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        .auth-modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .auth-modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .auth-modal-header p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        body.dark-mode .auth-modal-header p {
+            color: #94a3b8;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 12px;
+        }
+        body.dark-mode .auth-tabs {
+            background: #334155;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+            color: #64748b;
+        }
+        .auth-tab.active {
+            background: white;
+            color: #3b82f6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        body.dark-mode .auth-tab.active {
+            background: #1e293b;
+            color: #60a5fa;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #475569;
+            font-weight: 500;
+        }
+        body.dark-mode .form-group label {
+            color: #94a3b8;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+        body.dark-mode .form-group input {
+            background: #0f172a;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+        
+        .auth-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .auth-submit-btn:hover {
+            background: #2563eb;
+        }
+        .auth-submit-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        .auth-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .auth-close:hover {
+            background: #f1f5f9;
+        }
+        body.dark-mode .auth-close:hover {
+            background: #334155;
+        }
+        
+        /* 登录提示遮罩 */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 1500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+        body.dark-mode .login-overlay {
+            background: rgba(15,23,42,0.95);
+        }
+        .login-overlay.active {
+            display: flex;
+        }
+        .login-overlay i {
+            font-size: 80px;
+            color: #3b82f6;
+        }
+        .login-overlay h2 {
+            font-size: 1.8rem;
+            color: #1e293b;
+        }
+        body.dark-mode .login-overlay h2 {
+            color: #e2e8f0;
+        }
+        .login-overlay p {
+            color: #64748b;
+            max-width: 400px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 用户区域 -->
+    <div class="user-section">
+        <button class="login-btn" id="loginBtn" onclick="openAuthModal()">
+            <i class="fas fa-user"></i> 登录 / 注册
+        </button>
+        <div class="user-info" id="userInfo" onclick="toggleUserMenu()">
+            <i class="fas fa-user-circle"></i>
+            <span class="username" id="usernameDisplay"></span>
+            <div class="user-menu" id="userMenu">
+                <div class="user-menu-item" onclick="openPasswordModal(); event.stopPropagation();">
+                    <i class="fas fa-key"></i> 修改密码
+                </div>
+                <div class="user-menu-item" onclick="logout(); event.stopPropagation();">
+                    <i class="fas fa-sign-out-alt"></i> 退出登录
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录/注册模态框 -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content" style="position: relative;">
+            <button class="auth-close" onclick="closeAuthModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="auth-modal-header">
+                <h2>图云在线</h2>
+                <p>登录以管理您的图片和视频</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">登录</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">注册</button>
+            </div>
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="loginPhone" placeholder="请输入11位手机号" required maxlength="11" pattern="1[3-9]\d{9}">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码" required minlength="6">
+                </div>
+                <button type="submit" class="auth-submit-btn">登录</button>
+            </form>
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="registerPhone" placeholder="请输入11位手机号" required maxlength="11" pattern="1[3-9]\d{9}">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="registerPassword" placeholder="至少6个字符" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" id="confirmPassword" placeholder="再次输入密码" required minlength="6">
+                </div>
+                <button type="submit" class="auth-submit-btn">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 修改密码模态框 -->
+    <div class="auth-modal" id="passwordModal">
+        <div class="auth-modal-content" style="position: relative;">
+            <button class="auth-close" onclick="closePasswordModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="auth-modal-header">
+                <h2>修改密码</h2>
+                <p>请输入旧密码和新密码</p>
+            </div>
+            <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                    <label>旧密码</label>
+                    <input type="password" id="oldPassword" placeholder="请输入旧密码" required>
+                </div>
+                <div class="form-group">
+                    <label>新密码</label>
+                    <input type="password" id="newPassword" placeholder="至少6个字符" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>确认新密码</label>
+                    <input type="password" id="confirmNewPassword" placeholder="再次输入新密码" required minlength="6">
+                </div>
+                <button type="submit" class="auth-submit-btn">确认修改</button>
+            </form>
+        </div>
+    </div>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-cloud-upload-alt"></i> 图云在线 · 永久图床</h1>
+        <p>上传图片/视频，一键生成固定链接，小程序/APP均可访问 | 支持相册、文件夹批量上传</p>
+    </div>
+
+    <!-- 拖拽上传区域 -->
+    <div class="drop-zone" id="dropZone">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>拖拽文件或图片到此处上传</p>
+        <p class="small-text">支持 JPG、PNG、GIF、WebP、MP4 等格式</p>
+    </div>
+
+    <div class="upload-card">
+        <div class="upload-title">
+            <i class="fas fa-upload" style="color:#3b82f6"></i> 上传资源
+        </div>
+        <div class="upload-buttons">
+            <!-- 普通多文件（相册/图片视频） -->
+            <label class="btn btn-primary">
+                <i class="fas fa-images"></i> 选择相册/文件
+                <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,video/mp4,video/webm,video/quicktime,video/x-msvideo">
+            </label>
+            <!-- 整个文件夹上传 (webkitdirectory 支持) -->
+            <label class="btn btn-outline">
+                <i class="fas fa-folder-open"></i> 上传整个文件夹
+                <input type="file" id="folderInput" multiple webkitdirectory directory>
+            </label>
+            <span class="folder-hint"><i class="fas fa-info-circle"></i> 文件夹上传自动遍历所有图片/视频</span>
+        </div>
+        <div class="progress-area" id="progressArea">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="upload-info" id="uploadInfo"></div>
+    </div>
+
+    <!-- 存储统计 -->
+    <div class="storage-stats" id="storageStats" style="display:none;">
+        <div class="storage-header">
+            <h3><i class="fas fa-database" style="color:#3b82f6"></i> 存储空间</h3>
+            <span class="storage-text" id="storageText"></span>
+        </div>
+        <div class="storage-bar">
+            <div class="storage-fill" id="storageFill" style="width:0%"></div>
+        </div>
+        <div class="storage-text">
+            <span id="fileCountText">0</span> 个文件 · 总大小 <span id="totalSizeText">0 MB</span>
+        </div>
+    </div>
+
+    <!-- 批量操作栏 -->
+    <div class="batch-bar" id="batchBar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span class="selected-count"><i class="fas fa-check-circle"></i> 已选择 <span id="selectedCount">0</span> 个文件</span>
+            <button class="batch-btn" id="selectAllBtn" style="background: rgba(255,255,255,0.15); padding: 6px 12px; font-size: 0.85rem;"><i class="fas fa-check-square"></i> 全选</button>
+        </div>
+        <div class="batch-actions">
+            <button class="batch-btn" id="batchDownloadBtn"><i class="fas fa-download"></i> 批量下载</button>
+            <button class="batch-btn" id="batchCopyBtn"><i class="fas fa-copy"></i> 批量复制</button>
+            <button class="batch-btn danger" id="batchDeleteBtn"><i class="fas fa-trash"></i> 批量删除</button>
+            <button class="batch-btn" id="cancelBatchBtn"><i class="fas fa-times"></i> 取消</button>
+        </div>
+    </div>
+
+    <!-- 搜索和筛选栏 -->
+    <div class="filter-bar" id="filterBar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="搜索文件名...">
+        </div>
+        <select class="filter-select" id="folderFilter">
+            <option value="all">全部文件夹</option>
+        </select>
+        <select class="filter-select" id="typeFilter">
+            <option value="all">全部类型</option>
+            <option value="image">仅图片</option>
+            <option value="video">仅视频</option>
+        </select>
+        <select class="filter-select" id="sortSelect">
+            <option value="newest">最新上传</option>
+            <option value="oldest">最早上传</option>
+            <option value="size-desc">大小（大→小）</option>
+            <option value="size-asc">大小（小→大）</option>
+            <option value="name-asc">名称（A→Z）</option>
+            <option value="name-desc">名称（Z→A）</option>
+        </select>
+        <button class="btn btn-outline" id="batchModeBtn"><i class="fas fa-check-square"></i> 批量管理</button>
+        <button class="btn btn-success" id="exportBtn"><i class="fas fa-file-excel"></i> 导出表格</button>
+    </div>
+
+    <div class="gallery-header">
+        <h2><i class="fas fa-database"></i> 我的资源库</h2>
+        <span class="badge" id="fileCountBadge">0 个文件</span>
+    </div>
+    <div id="fileListContainer" class="file-grid">
+        <div class="empty-state">
+            <i class="fas fa-cloud-arrow-up" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>
+            暂无文件，请上传图片或视频 ✨
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-link"></i> 每个上传文件会生成永久URL地址，可复制供小程序使用 | 支持删除管理
+    </footer>
+</div>
+
+<!-- 灯箱预览 -->
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose"><i class="fas fa-times"></i></button>
+    <div id="lightboxContent"></div>
+</div>
+
+<!-- URL复制模态框 -->
+<div class="url-modal" id="urlModal">
+    <div class="url-modal-content">
+        <div class="url-modal-header">
+            <h3><i class="fas fa-link"></i> 复制链接</h3>
+            <button class="url-modal-close" id="urlModalClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="url-option">
+            <label>直接链接</label>
+            <div class="url-row">
+                <input type="text" id="urlDirect" readonly>
+                <button onclick="copyUrl('urlDirect')"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+        <div class="url-option">
+            <label>Markdown 格式</label>
+            <div class="url-row">
+                <input type="text" id="urlMarkdown" readonly>
+                <button onclick="copyUrl('urlMarkdown')"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+        <div class="url-option">
+            <label>HTML 标签</label>
+            <div class="url-row">
+                <input type="text" id="urlHtml" readonly>
+                <button onclick="copyUrl('urlHtml')"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 主题切换按钮 -->
+<button class="theme-toggle" id="themeToggle" title="切换暗色模式">
+    <i class="fas fa-moon"></i>
+</button>
+
+<script>
+    // API 基础路径 (同域)
+    const API_BASE = '/api';
+    // 全局存储所有文件
+    let allFiles = [];
+    // 批量模式状态
+    let batchMode = false;
+    let selectedFiles = new Set();
+    // 当前显示的URL
+    let currentUrlData = {};
+    // 用户认证相关
+    let currentUser = null;
+    let authToken = localStorage.getItem('authToken');
+
+    // DOM 元素
+    const fileInput = document.getElementById('fileInput');
+    const folderInput = document.getElementById('folderInput');
+    const fileListContainer = document.getElementById('fileListContainer');
+    const progressArea = document.getElementById('progressArea');
+    const progressBar = document.getElementById('progressBar');
+    const uploadInfo = document.getElementById('uploadInfo');
+    const fileCountBadge = document.getElementById('fileCountBadge');
+    const dropZone = document.getElementById('dropZone');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxContent = document.getElementById('lightboxContent');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const urlModal = document.getElementById('urlModal');
+    const urlModalClose = document.getElementById('urlModalClose');
+    const searchInput = document.getElementById('searchInput');
+    const typeFilter = document.getElementById('typeFilter');
+    const folderFilter = document.getElementById('folderFilter');
+    const sortSelect = document.getElementById('sortSelect');
+    const batchBar = document.getElementById('batchBar');
+    const batchModeBtn = document.getElementById('batchModeBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const batchCopyBtn = document.getElementById('batchCopyBtn');
+    const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+    const batchDownloadBtn = document.getElementById('batchDownloadBtn');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const cancelBatchBtn = document.getElementById('cancelBatchBtn');
+    const selectedCount = document.getElementById('selectedCount');
+    const storageStats = document.getElementById('storageStats');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // 显示Toast消息
+    function showToast(message, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-msg';
+        toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+        toast.style.background = isError ? '#dc2626' : '#0f172a';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2200);
+    }
+
+    // 获取文件列表 (从后端)
+    async function fetchFileList() {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            
+            const response = await fetch(`${API_BASE}/files`, {
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            
+            if (!response.ok) throw new Error('获取列表失败');
+            const files = await response.json();
+            allFiles = files;
+            renderFileGrid(files);
+            fileCountBadge.innerText = `${files.length} 个文件`;
+            
+            // 同时更新文件夹列表
+            await fetchFolders();
+        } catch (error) {
+            console.error(error);
+            if (error.name === 'AbortError') {
+                showToast('加载超时，请检查网络连接', true);
+            } else {
+                showToast('加载资源库失败，请刷新重试', true);
+            }
+        }
+    }
+
+    // 复制文本
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('✅ 链接已复制: ' + (text.length > 40 ? text.slice(0,40)+'...' : text));
+        }).catch(() => {
+            showToast('复制失败，手动复制吧', true);
+        });
+    }
+
+    // 删除文件
+    async function deleteFile(id, fileName) {
+        if (!confirm(`确定要删除 "${fileName}" 吗？\n删除后该URL将永久失效。`)) return;
+        try {
+            const response = await fetch(`${API_BASE}/files/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                showToast(`已删除 ${fileName}`);
+                fetchFileList();
+            } else {
+                const err = await response.json();
+                showToast(err.error || '删除失败', true);
+            }
+        } catch (error) {
+            showToast('删除出错', true);
+        }
+    }
+
+    // 重命名文件
+    async function renameFile(id, oldName) {
+        const newName = prompt('请输入新文件名:', oldName);
+        if (!newName || newName === oldName) return;
+        try {
+            const response = await fetch(`${API_BASE}/files/${id}/rename`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newName })
+            });
+            if (response.ok) {
+                showToast(`已重命名为 ${newName}`);
+                fetchFileList();
+            } else {
+                const err = await response.json();
+                showToast(err.error || '重命名失败', true);
+            }
+        } catch (error) {
+            showToast('重命名出错', true);
+        }
+    }
+
+    // 渲染卡片网格 (包含图片视频预览)
+    function renderFileGrid(files) {
+        if (!files.length) {
+            fileListContainer.innerHTML = `<div class="empty-state"><i class="fas fa-cloud-arrow-up" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>暂无文件，请上传图片或视频 ✨</div>`;
+            fileCountBadge.innerText = `0 个文件`;
+            updateStorageStats();
+            return;
+        }
+        const html = files.map(file => {
+            const fileUrl = file.url;
+            const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.originalName) || file.mimeType?.startsWith('image/');
+            const isVideo = /\.(mp4|webm|mov|avi)$/i.test(file.originalName) || file.mimeType?.startsWith('video/');
+            const previewHtml = isImage ? 
+                `<img src="${fileUrl}" alt="${file.originalName}" loading="lazy" onerror="this.parentElement.innerHTML='<i class=\'fas fa-image\'></i>';" />` :
+                (isVideo ? 
+                    `<video src="${fileUrl}" preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video>` :
+                    `<i class="fas fa-file-alt"></i>`);
+            
+            const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            const uploadDate = new Date(file.uploadTime).toLocaleString('zh-CN');
+            const isSelected = selectedFiles.has(file.id);
+            
+            return `
+                <div class="file-card" data-id="${file.id}">
+                    ${batchMode ? `<div class="file-checkbox ${isSelected ? 'selected' : ''}" data-id="${file.id}"></div>` : ''}
+                    <div class="preview" data-url="${fileUrl}" data-type="${isImage ? 'image' : (isVideo ? 'video' : 'file')}">
+                        ${previewHtml}
+                    </div>
+                    <div class="file-info">
+                        <div class="file-name" title="${escapeHtml(file.originalName)}">${escapeHtml(file.originalName.length > 28 ? file.originalName.slice(0,25)+'...' : file.originalName)}</div>
+                        <div class="file-meta">
+                            <span><i class="fas fa-database"></i> ${fileSizeMB} MB</span>
+                            <span><i class="far fa-calendar-alt"></i> ${uploadDate.split(' ')[0]}</span>
+                        </div>
+                        ${file.folder && file.folder !== '根目录' ? `<div class="file-folder"><i class="fas fa-folder"></i> ${escapeHtml(file.folder.length > 20 ? file.folder.slice(0,18)+'...' : file.folder)}</div>` : ''}
+                        <div class="url-row">
+                            <span class="url-text" title="${fileUrl}">${fileUrl.length > 45 ? fileUrl.slice(0,42)+'...' : fileUrl}</span>
+                            <button class="copy-btn" data-url="${fileUrl}" data-name="${escapeHtml(file.originalName)}"><i class="fas fa-external-link-alt"></i></button>
+                        </div>
+                        <div class="card-actions">
+                            <button class="rename-btn" data-id="${file.id}" data-name="${escapeHtml(file.originalName)}"><i class="fas fa-edit"></i> 重命名</button>
+                            <button class="delete-btn" data-id="${file.id}" data-name="${escapeHtml(file.originalName)}"><i class="fas fa-trash-alt"></i> 删除</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        fileListContainer.innerHTML = html;
+        fileCountBadge.innerText = `${files.length} 个文件`;
+        updateStorageStats();
+
+        document.querySelectorAll('.preview').forEach(preview => {
+            preview.addEventListener('click', (e) => {
+                if (batchMode) return;
+                const url = preview.getAttribute('data-url');
+                const type = preview.getAttribute('data-type');
+                if (url && (type === 'image' || type === 'video')) {
+                    openLightbox(url, type);
+                }
+            });
+        });
+
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const url = btn.getAttribute('data-url');
+                const name = btn.getAttribute('data-name');
+                if (url) openUrlModal(url, name);
+            });
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                const name = btn.getAttribute('data-name');
+                if (id) deleteFile(id, name);
+            });
+        });
+
+        document.querySelectorAll('.rename-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-id');
+                const name = btn.getAttribute('data-name');
+                if (id) renameFile(id, name);
+            });
+        });
+
+        document.querySelectorAll('.file-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = checkbox.getAttribute('data-id');
+                toggleFileSelection(id);
+            });
+        });
+    }
+
+    // 简单防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // 通用上传函数: 接收 FileList
+    async function uploadFiles(fileList, retryCount = 0) {
+        if (!fileList || fileList.length === 0) {
+            showToast('未选择任何文件', true);
+            return;
+        }
+        // 过滤支持的类型（图片+视频）
+        const allowedImage = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+        const allowedVideo = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-msvideo'];
+        const validFiles = [];
+        for (let i = 0; i < fileList.length; i++) {
+            const f = fileList[i];
+            if (allowedImage.includes(f.type) || allowedVideo.includes(f.type) || 
+                /\.(mp4|mov|webm|avi|jpg|jpeg|png|gif|webp|bmp)$/i.test(f.name)) {
+                validFiles.push(f);
+            } else {
+                console.warn(`跳过不支持的类型: ${f.name} (${f.type})`);
+            }
+        }
+        if (validFiles.length === 0) {
+            showToast('所选文件均不是支持的图片或视频格式 (jpg/png/gif/webp/mp4等)', true);
+            return;
+        }
+        
+        // 显示进度条
+        progressArea.style.display = 'block';
+        progressBar.style.width = '0%';
+        uploadInfo.innerText = `上传中 0/${validFiles.length} ...`;
+        
+        // 使用FormData批量上传（后端支持多文件）
+        const formData = new FormData();
+        const folderPaths = [];
+        for (let i = 0; i < validFiles.length; i++) {
+            const f = validFiles[i];
+            formData.append('files', f);
+            // 保存文件夹路径信息
+            folderPaths.push(f.webkitRelativePath || '');
+        }
+        // 添加文件夹路径信息
+        formData.append('folderPaths', JSON.stringify(folderPaths));
+        
+        try {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${API_BASE}/upload`, true);
+            xhr.timeout = 60000; // 60秒超时
+            
+            // 监听上传进度粗略回调（由于多个文件是整体进度，只能基于总大小）
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percent = (e.loaded / e.total) * 100;
+                    progressBar.style.width = `${percent}%`;
+                    uploadInfo.innerText = `上传中 ${Math.round(percent)}% (${validFiles.length} 个文件)`;
+                }
+            });
+            
+            xhr.onload = async () => {
+                progressArea.style.display = 'none';
+                if (xhr.status === 200) {
+                    const result = JSON.parse(xhr.responseText);
+                    if (result.success) {
+                        showToast(`成功上传 ${result.uploadedCount} 个文件！`);
+                        uploadInfo.innerText = `完成上传，共 ${result.uploadedCount} 个文件。`;
+                        // 重新获取最新列表
+                        await fetchFileList();
+                    } else {
+                        showToast(`部分失败: ${result.message || '上传错误'}`, true);
+                        uploadInfo.innerText = '上传出现错误，请重试';
+                    }
+                } else if (xhr.status === 0) {
+                    // 网络错误或跨域问题
+                    handleNetworkError(validFiles, retryCount);
+                } else {
+                    let errMsg = '服务器错误';
+                    try {
+                        const errRes = JSON.parse(xhr.responseText);
+                        errMsg = errRes.error || errMsg;
+                    } catch(e) {}
+                    showToast(`上传失败: ${errMsg}`, true);
+                    uploadInfo.innerText = '上传失败';
+                }
+                setTimeout(() => {
+                    uploadInfo.innerText = '';
+                }, 2000);
+            };
+            xhr.onerror = () => {
+                handleNetworkError(validFiles, retryCount);
+            };
+            xhr.ontimeout = () => {
+                progressArea.style.display = 'none';
+                showToast('上传超时，请检查网络连接', true);
+                uploadInfo.innerText = '上传超时';
+                setTimeout(() => {
+                    uploadInfo.innerText = '';
+                }, 2000);
+            };
+            xhr.send(formData);
+        } catch (err) {
+            progressArea.style.display = 'none';
+            showToast('上传异常: ' + err.message, true);
+            uploadInfo.innerText = '';
+        }
+    }
+
+    // 处理网络错误，提供重试选项
+    function handleNetworkError(files, retryCount) {
+        progressArea.style.display = 'none';
+        const maxRetries = 2;
+        
+        if (retryCount < maxRetries) {
+            const retryBtn = document.createElement('div');
+            retryBtn.className = 'toast-msg';
+            retryBtn.style.background = '#f59e0b';
+            retryBtn.style.cursor = 'pointer';
+            retryBtn.innerHTML = `<i class="fas fa-exclamation-triangle"></i> 网络错误，点击重试 (${retryCount + 1}/${maxRetries})`;
+            retryBtn.onclick = () => {
+                retryBtn.remove();
+                uploadFiles(files, retryCount + 1);
+            };
+            document.body.appendChild(retryBtn);
+            setTimeout(() => retryBtn.remove(), 5000);
+        } else {
+            showToast('网络错误，上传失败。请检查网络连接后重试', true);
+        }
+        uploadInfo.innerText = '';
+    }
+
+    // 处理普通文件选择 (相册/多文件)
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            uploadFiles(e.target.files);
+            fileInput.value = ''; // 清空，允许再次选择相同文件
+        }
+    });
+
+    // 处理文件夹上传：folderInput 的 files 会包含所有文件（包含子目录）
+    folderInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            // 显示提示，文件夹可能包含大量文件，过滤有效类型交给uploadFiles
+            const totalFiles = e.target.files.length;
+            uploadInfo.innerText = `检测到文件夹中共 ${totalFiles} 个文件，过滤后开始上传...`;
+            uploadFiles(e.target.files);
+            folderInput.value = '';
+        }
+    });
+
+    // 拖拽上传功能
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.add('drag-over');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('drag-over');
+        });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length) {
+            uploadFiles(files);
+        }
+    });
+
+    dropZone.addEventListener('click', () => {
+        fileInput.click();
+    });
+
+    // 灯箱功能
+    function openLightbox(url, type) {
+        if (type === 'image') {
+            lightboxContent.innerHTML = `<img src="${url}" alt="预览">`;
+        } else if (type === 'video') {
+            lightboxContent.innerHTML = `<video src="${url}" controls autoplay style="max-width:90%; max-height:90%;"></video>`;
+        }
+        lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove('active');
+        lightboxContent.innerHTML = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            closeLightbox();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLightbox();
+            closeUrlModal();
+        }
+    });
+
+    // URL模态框功能
+    function openUrlModal(fileUrl, fileName) {
+        const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(fileName);
+        currentUrlData = {
+            direct: fileUrl,
+            markdown: `![${fileName}](${fileUrl})`,
+            html: isImage ? `<img src="${fileUrl}" alt="${fileName}">` : `<video src="${fileUrl}" controls></video>`
+        };
+        document.getElementById('urlDirect').value = currentUrlData.direct;
+        document.getElementById('urlMarkdown').value = currentUrlData.markdown;
+        document.getElementById('urlHtml').value = currentUrlData.html;
+        urlModal.classList.add('active');
+    }
+
+    function closeUrlModal() {
+        urlModal.classList.remove('active');
+    }
+
+    urlModalClose.addEventListener('click', closeUrlModal);
+    urlModal.addEventListener('click', (e) => {
+        if (e.target === urlModal) {
+            closeUrlModal();
+        }
+    });
+
+    function copyUrl(inputId) {
+        const input = document.getElementById(inputId);
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(input.value).then(() => {
+            showToast('✅ 已复制到剪贴板');
+        }).catch(() => {
+            showToast('复制失败', true);
+        });
+    }
+
+    // 搜索和筛选功能
+    function filterAndRender() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const type = typeFilter.value;
+        const folder = folderFilter.value;
+        const sort = sortSelect.value;
+
+        let filtered = allFiles.filter(file => {
+            const matchSearch = !searchTerm || file.originalName.toLowerCase().includes(searchTerm);
+            const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.originalName) || file.mimeType?.startsWith('image/');
+            const isVideo = /\.(mp4|webm|mov|avi)$/i.test(file.originalName) || file.mimeType?.startsWith('video/');
+            let matchType = true;
+            if (type === 'image') matchType = isImage;
+            if (type === 'video') matchType = isVideo;
+            
+            // 文件夹筛选
+            let matchFolder = true;
+            // "全部"选项显示所有文件
+            if (folder !== '全部') {
+                matchFolder = file.folder === folder;
+            }
+            
+            return matchSearch && matchType && matchFolder;
+        });
+
+        filtered = sortFiles(filtered, sort);
+        renderFileGrid(filtered);
+    }
+    
+    // 获取并更新文件夹列表
+    async function fetchFolders() {
+        try {
+            const response = await fetch(`${API_BASE}/folders`);
+            if (!response.ok) throw new Error('获取文件夹列表失败');
+            const folders = await response.json();
+            
+            // 保存当前选中值
+            const currentValue = folderFilter.value;
+            
+            // 清空并重新填充选项
+            folderFilter.innerHTML = '';
+            folders.forEach(folder => {
+                const option = document.createElement('option');
+                option.value = folder;
+                option.textContent = folder;
+                folderFilter.appendChild(option);
+            });
+            
+            // 恢复之前的选择
+            if (currentValue && folders.includes(currentValue)) {
+                folderFilter.value = currentValue;
+            }
+        } catch (error) {
+            console.error('获取文件夹列表失败:', error);
+        }
+    }
+
+    function sortFiles(files, sortType) {
+        const sorted = [...files];
+        switch(sortType) {
+            case 'newest':
+                return sorted.sort((a, b) => new Date(b.uploadTime) - new Date(a.uploadTime));
+            case 'oldest':
+                return sorted.sort((a, b) => new Date(a.uploadTime) - new Date(b.uploadTime));
+            case 'size-desc':
+                return sorted.sort((a, b) => b.size - a.size);
+            case 'size-asc':
+                return sorted.sort((a, b) => a.size - b.size);
+            case 'name-asc':
+                return sorted.sort((a, b) => a.originalName.localeCompare(b.originalName, 'zh'));
+            case 'name-desc':
+                return sorted.sort((a, b) => b.originalName.localeCompare(a.originalName, 'zh'));
+            default:
+                return sorted;
+        }
+    }
+
+    searchInput.addEventListener('input', filterAndRender);
+    typeFilter.addEventListener('change', filterAndRender);
+    folderFilter.addEventListener('change', filterAndRender);
+    sortSelect.addEventListener('change', filterAndRender);
+
+    // 导出表格功能
+    exportBtn.addEventListener('click', () => {
+        // 检查是否有文件
+        if (!allFiles || allFiles.length === 0) {
+            showToast('资源库为空，没有可导出的文件', true);
+            return;
+        }
+        
+        // 获取当前筛选后的文件列表
+        const searchTerm = searchInput.value.toLowerCase();
+        const type = typeFilter.value;
+        const folder = folderFilter.value;
+        
+        const visibleFiles = allFiles.filter(file => {
+            const matchSearch = !searchTerm || file.originalName.toLowerCase().includes(searchTerm);
+            const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.originalName) || file.mimeType?.startsWith('image/');
+            const isVideo = /\.(mp4|webm|mov|avi)$/i.test(file.originalName) || file.mimeType?.startsWith('video/');
+            let matchType = true;
+            if (type === 'image') matchType = isImage;
+            if (type === 'video') matchType = isVideo;
+            let matchFolder = true;
+            if (folder !== '全部') matchFolder = file.folder === folder;
+            return matchSearch && matchType && matchFolder;
+        });
+        
+        if (visibleFiles.length === 0) {
+            showToast('没有可导出的文件（请检查筛选条件）', true);
+            return;
+        }
+        
+        try {
+            // 生成CSV内容
+            const BOM = '\uFEFF'; // 添加BOM以支持中文
+            let csvContent = BOM + '图片名,直接链接\n';
+            
+            visibleFiles.forEach(file => {
+                // 处理文件名中的特殊字符
+                const fileName = (file.originalName || '').replace(/"/g, '""').replace(/\n/g, ' ').replace(/\r/g, ' ');
+                const fileUrl = (file.url || '').replace(/"/g, '""');
+                csvContent += `"${fileName}","${fileUrl}"\n`;
+            });
+            
+            // 创建并下载CSV文件
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            link.href = url;
+            link.download = `图云资源_${timestamp}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            
+            // 延迟清理资源
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }, 100);
+            
+            showToast(`✅ 已导出 ${visibleFiles.length} 个文件到表格`);
+        } catch (error) {
+            console.error('导出失败:', error);
+            showToast('导出失败: ' + error.message, true);
+        }
+    });
+
+    // 批量模式切换
+    batchModeBtn.addEventListener('click', () => {
+        batchMode = !batchMode;
+        selectedFiles.clear();
+        updateBatchBar();
+        filterAndRender();
+        batchModeBtn.innerHTML = batchMode ? 
+            '<i class="fas fa-times"></i> 退出批量' : 
+            '<i class="fas fa-check-square"></i> 批量管理';
+    });
+
+    function updateBatchBar() {
+        if (batchMode && selectedFiles.size > 0) {
+            batchBar.classList.add('active');
+            selectedCount.textContent = selectedFiles.size;
+        } else {
+            batchBar.classList.remove('active');
+        }
+    }
+
+    function toggleFileSelection(fileId) {
+        if (selectedFiles.has(fileId)) {
+            selectedFiles.delete(fileId);
+        } else {
+            selectedFiles.add(fileId);
+        }
+        updateBatchBar();
+        const checkbox = document.querySelector(`.file-checkbox[data-id="${fileId}"]`);
+        if (checkbox) {
+            checkbox.classList.toggle('selected', selectedFiles.has(fileId));
+        }
+    }
+
+    // 全选功能
+    selectAllBtn.addEventListener('click', () => {
+        // 获取当前显示的所有文件（考虑筛选）
+        const searchTerm = searchInput.value.toLowerCase();
+        const type = typeFilter.value;
+        const folder = folderFilter.value;
+        
+        const visibleFiles = allFiles.filter(file => {
+            const matchSearch = !searchTerm || file.originalName.toLowerCase().includes(searchTerm);
+            const isImage = /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(file.originalName) || file.mimeType?.startsWith('image/');
+            const isVideo = /\.(mp4|webm|mov|avi)$/i.test(file.originalName) || file.mimeType?.startsWith('video/');
+            let matchType = true;
+            if (type === 'image') matchType = isImage;
+            if (type === 'video') matchType = isVideo;
+            let matchFolder = true;
+            if (folder !== '全部') matchFolder = file.folder === folder;
+            return matchSearch && matchType && matchFolder;
+        });
+        
+        // 检查是否所有可见文件都已选中
+        const allSelected = visibleFiles.every(f => selectedFiles.has(f.id));
+        
+        if (allSelected) {
+            // 取消全选
+            visibleFiles.forEach(f => selectedFiles.delete(f.id));
+            selectAllBtn.innerHTML = '<i class="fas fa-check-square"></i> 全选';
+        } else {
+            // 全选
+            visibleFiles.forEach(f => selectedFiles.add(f.id));
+            selectAllBtn.innerHTML = '<i class="fas fa-check-square"></i> 取消全选';
+        }
+        
+        updateBatchBar();
+        filterAndRender();
+    });
+
+    // 批量下载功能
+    batchDownloadBtn.addEventListener('click', async () => {
+        const selectedFileList = allFiles.filter(f => selectedFiles.has(f.id));
+        if (selectedFileList.length === 0) {
+            showToast('没有选择任何文件', true);
+            return;
+        }
+        
+        showToast(`开始下载 ${selectedFileList.length} 个文件...`);
+        
+        // 逐个下载文件
+        for (const file of selectedFileList) {
+            try {
+                const response = await fetch(file.url);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.originalName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                // 添加小延迟避免浏览器阻止批量下载
+                await new Promise(resolve => setTimeout(resolve, 200));
+            } catch (e) {
+                console.error('下载失败:', file.originalName, e);
+            }
+        }
+        
+        showToast(`✅ 已下载 ${selectedFileList.length} 个文件`);
+    });
+
+    batchCopyBtn.addEventListener('click', () => {
+        const urls = allFiles
+            .filter(f => selectedFiles.has(f.id))
+            .map(f => f.url)
+            .join('\n');
+        navigator.clipboard.writeText(urls).then(() => {
+            showToast(`✅ 已复制 ${selectedFiles.size} 个链接`);
+        }).catch(() => {
+            showToast('复制失败', true);
+        });
+    });
+
+    batchDeleteBtn.addEventListener('click', async () => {
+        if (!confirm(`确定要删除选中的 ${selectedFiles.size} 个文件吗？`)) return;
+        const ids = Array.from(selectedFiles);
+        let successCount = 0;
+        for (const id of ids) {
+            try {
+                const response = await fetch(`${API_BASE}/files/${id}`, { method: 'DELETE' });
+                if (response.ok) successCount++;
+            } catch (e) {
+                console.error('删除失败:', e);
+            }
+        }
+        showToast(`成功删除 ${successCount}/${ids.length} 个文件`);
+        selectedFiles.clear();
+        updateBatchBar();
+        fetchFileList();
+    });
+
+    cancelBatchBtn.addEventListener('click', () => {
+        selectedFiles.clear();
+        updateBatchBar();
+        filterAndRender();
+    });
+
+    // 存储统计更新
+    function updateStorageStats() {
+        if (allFiles.length === 0) {
+            storageStats.style.display = 'none';
+            return;
+        }
+        storageStats.style.display = 'block';
+        const totalSize = allFiles.reduce((sum, f) => sum + (f.size || 0), 0);
+        const totalSizeMB = (totalSize / (1024 * 1024)).toFixed(2);
+        const maxSizeMB = 1024;
+        const usedPercent = Math.min((totalSizeMB / maxSizeMB) * 100, 100);
+        
+        document.getElementById('fileCountText').textContent = allFiles.length;
+        document.getElementById('totalSizeText').textContent = `${totalSizeMB} MB`;
+        document.getElementById('storageFill').style.width = `${usedPercent}%`;
+        document.getElementById('storageText').textContent = `${totalSizeMB} MB / ${maxSizeMB} MB`;
+    }
+
+    // 暗色模式切换
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    });
+
+    // ==================== 用户认证功能 ====================
+    
+    // 检查登录状态
+    async function checkAuthStatus() {
+        if (!authToken) {
+            showLoginUI();
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_BASE}/auth/me`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                currentUser = data.user;
+                showUserUI();
+                fetchFileList();
+                fetchFolders();
+            } else {
+                // Token无效，清除并显示登录
+                localStorage.removeItem('authToken');
+                authToken = null;
+                showLoginUI();
+            }
+        } catch (error) {
+            console.error('检查登录状态失败:', error);
+            showLoginUI();
+        }
+    }
+    
+    // 显示登录按钮
+    function showLoginUI() {
+        const loginBtn = document.getElementById('loginBtn');
+        const userInfo = document.getElementById('userInfo');
+        const uploadCard = document.querySelector('.upload-card');
+        const storageStats = document.querySelector('.storage-stats');
+        const filterBar = document.querySelector('.filter-bar');
+        const galleryHeader = document.querySelector('.gallery-header');
+        
+        if (loginBtn) loginBtn.style.display = 'flex';
+        if (userInfo) userInfo.style.display = 'none';
+        if (uploadCard) uploadCard.style.display = 'none';
+        if (storageStats) storageStats.style.display = 'none';
+        if (filterBar) filterBar.style.display = 'none';
+        if (galleryHeader) galleryHeader.style.display = 'none';
+        
+        // 显示空状态提示登录
+        if (fileListContainer) {
+            fileListContainer.innerHTML = `
+                <div class="empty-state" style="padding: 80px 40px;">
+                    <i class="fas fa-lock" style="font-size: 64px; margin-bottom: 24px; display: block; color: #cbd5e1;"></i>
+                    <h3 style="margin-bottom: 12px; color: #475569;">请先登录</h3>
+                    <p style="margin-bottom: 24px;">登录后即可上传和管理您的图片视频</p>
+                    <button class="btn btn-primary" onclick="openAuthModal()" style="font-size: 1rem; padding: 12px 32px;">
+                        <i class="fas fa-user"></i> 立即登录
+                    </button>
+                </div>
+            `;
+        }
+        if (fileCountBadge) fileCountBadge.innerText = '请登录';
+    }
+    
+    // 显示用户信息
+    function showUserUI() {
+        const loginBtn = document.getElementById('loginBtn');
+        const userInfo = document.getElementById('userInfo');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+        const uploadCard = document.querySelector('.upload-card');
+        const filterBar = document.querySelector('.filter-bar');
+        const galleryHeader = document.querySelector('.gallery-header');
+        
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (userInfo) userInfo.style.display = 'flex';
+        // 显示手机号，格式为 138****8888
+        const phone = currentUser?.phone || '';
+        const maskedPhone = phone ? phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '用户';
+        if (usernameDisplay) usernameDisplay.textContent = maskedPhone;
+        if (uploadCard) uploadCard.style.display = 'block';
+        if (filterBar) filterBar.style.display = 'flex';
+        if (galleryHeader) galleryHeader.style.display = 'flex';
+    }
+    
+    // 打开认证模态框
+    function openAuthModal() {
+        document.getElementById('authModal').classList.add('active');
+    }
+    
+    // 关闭认证模态框
+    function closeAuthModal() {
+        document.getElementById('authModal').classList.remove('active');
+        // 重置表单
+        document.getElementById('loginForm').reset();
+        document.getElementById('registerForm').reset();
+    }
+    
+    // 切换登录/注册标签
+    function switchAuthTab(tab) {
+        const tabs = document.querySelectorAll('.auth-tab');
+        tabs.forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        document.getElementById('loginForm').classList.remove('active');
+        document.getElementById('registerForm').classList.remove('active');
+        
+        if (tab === 'login') {
+            document.getElementById('loginForm').classList.add('active');
+        } else {
+            document.getElementById('registerForm').classList.add('active');
+        }
+    }
+    
+    // 处理登录
+    async function handleLogin(event) {
+        event.preventDefault();
+        console.log('开始登录...');
+        
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        
+        console.log('手机号:', phone);
+        
+        // 验证手机号格式
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            showToast('请输入有效的11位手机号码', true);
+            return;
+        }
+        
+        // 禁用提交按钮
+        const submitBtn = event.target.querySelector('.auth-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '登录中...';
+        
+        try {
+            console.log('发送登录请求...');
+            const response = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, password })
+            });
+            
+            console.log('登录响应状态:', response.status);
+            const data = await response.json();
+            console.log('登录响应数据:', data);
+            
+            if (response.ok) {
+                authToken = data.token;
+                localStorage.setItem('authToken', authToken);
+                currentUser = data.user;
+                closeAuthModal();
+                showUserUI();
+                fetchFileList();
+                fetchFolders();
+                showToast('✅ 登录成功');
+            } else {
+                showToast(data.error || '登录失败', true);
+            }
+        } catch (error) {
+            console.error('登录出错:', error);
+            showToast('登录出错，请检查网络连接', true);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '登录';
+        }
+    }
+    
+    // 处理注册
+    async function handleRegister(event) {
+        event.preventDefault();
+        console.log('开始注册...');
+        
+        const phone = document.getElementById('registerPhone').value.trim();
+        const password = document.getElementById('registerPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        console.log('注册手机号:', phone);
+        
+        // 验证手机号格式
+        const phoneRegex = /^1[3-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            showToast('请输入有效的11位手机号码', true);
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showToast('两次输入的密码不一致', true);
+            return;
+        }
+        
+        // 禁用提交按钮
+        const submitBtn = event.target.querySelector('.auth-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '注册中...';
+        
+        try {
+            console.log('发送注册请求...');
+            const response = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, password })
+            });
+            
+            console.log('注册响应状态:', response.status);
+            const data = await response.json();
+            console.log('注册响应数据:', data);
+            
+            if (response.ok) {
+                authToken = data.token;
+                localStorage.setItem('authToken', authToken);
+                currentUser = data.user;
+                closeAuthModal();
+                showUserUI();
+                fetchFileList();
+                fetchFolders();
+                showToast('✅ 注册成功');
+            } else {
+                showToast(data.error || '注册失败', true);
+            }
+        } catch (error) {
+            console.error('注册出错:', error);
+            showToast('注册出错，请检查网络连接', true);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '注册';
+        }
+    }
+    
+    // 登出
+    async function logout() {
+        try {
+            await fetch(`${API_BASE}/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+        } catch (error) {
+            console.error('登出请求失败:', error);
+        }
+        
+        localStorage.removeItem('authToken');
+        authToken = null;
+        currentUser = null;
+        allFiles = [];
+        selectedFiles.clear();
+        batchMode = false;
+        
+        document.getElementById('userMenu').classList.remove('active');
+        showLoginUI();
+        showToast('已退出登录');
+    }
+    
+    // 切换用户菜单
+    function toggleUserMenu() {
+        document.getElementById('userMenu').classList.toggle('active');
+    }
+    
+    // 点击外部关闭用户菜单
+    document.addEventListener('click', (e) => {
+        const userInfo = document.getElementById('userInfo');
+        const userMenu = document.getElementById('userMenu');
+        if (userInfo && !userInfo.contains(e.target)) {
+            userMenu?.classList.remove('active');
+        }
+    });
+    
+    // 打开修改密码模态框
+    function openPasswordModal() {
+        document.getElementById('passwordModal').classList.add('active');
+        document.getElementById('userMenu').classList.remove('active');
+    }
+    
+    // 关闭修改密码模态框
+    function closePasswordModal() {
+        document.getElementById('passwordModal').classList.remove('active');
+        document.querySelector('#passwordModal form').reset();
+    }
+    
+    // 处理修改密码
+    async function handleChangePassword(event) {
+        event.preventDefault();
+        
+        const oldPassword = document.getElementById('oldPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+        
+        if (newPassword !== confirmNewPassword) {
+            showToast('两次输入的新密码不一致', true);
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_BASE}/auth/password`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ oldPassword, newPassword })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                closePasswordModal();
+                showToast('✅ 密码修改成功');
+            } else {
+                showToast(data.error || '密码修改失败', true);
+            }
+        } catch (error) {
+            showToast('修改密码出错，请重试', true);
+        }
+    }
+    
+    // 修改原有API调用，添加认证头
+    
+    // 重写获取文件列表函数
+    async function fetchFileList() {
+        if (!authToken) return;
+        
+        try {
+            const response = await fetch(`${API_BASE}/files`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    showLoginUI();
+                    return;
+                }
+                throw new Error('获取文件列表失败');
+            }
+            allFiles = await response.json();
+            filterAndRender();
+            updateStorageStats();
+        } catch (error) {
+            console.error('获取文件列表失败:', error);
+            showToast('获取文件列表失败', true);
+        }
+    }
+    
+    // 重写删除文件函数
+    async function deleteFile(id, fileName) {
+        if (!confirm(`确定删除文件 "${fileName}" 吗？`)) return;
+        try {
+            const response = await fetch(`${API_BASE}/files/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+            if (response.ok) {
+                showToast(`已删除 ${fileName}`);
+                fetchFileList();
+            } else {
+                const err = await response.json();
+                showToast(err.error || '删除失败', true);
+            }
+        } catch (error) {
+            showToast('删除出错', true);
+        }
+    }
+    
+    // 重写重命名文件函数
+    async function renameFile(id, oldName) {
+        const newName = prompt('请输入新文件名:', oldName);
+        if (!newName || newName === oldName) return;
+        try {
+            const response = await fetch(`${API_BASE}/files/${id}/rename`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ newName })
+            });
+            if (response.ok) {
+                showToast(`已重命名为 ${newName}`);
+                fetchFileList();
+            } else {
+                const err = await response.json();
+                showToast(err.error || '重命名失败', true);
+            }
+        } catch (error) {
+            showToast('重命名出错', true);
+        }
+    }
+    
+    // 重写获取文件夹列表函数
+    async function fetchFolders() {
+        if (!authToken) return;
+        
+        try {
+            const response = await fetch(`${API_BASE}/folders`, {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`
+                }
+            });
+            if (!response.ok) throw new Error('获取文件夹列表失败');
+            const folders = await response.json();
+            
+            const currentValue = folderFilter.value;
+            folderFilter.innerHTML = '';
+            folders.forEach(folder => {
+                const option = document.createElement('option');
+                option.value = folder;
+                option.textContent = folder;
+                folderFilter.appendChild(option);
+            });
+            
+            if (currentValue && folders.includes(currentValue)) {
+                folderFilter.value = currentValue;
+            }
+        } catch (error) {
+            console.error('获取文件夹列表失败:', error);
+        }
+    }
+    
+    // 重写批量删除函数
+    batchDeleteBtn.addEventListener('click', async () => {
+        if (!confirm(`确定要删除选中的 ${selectedFiles.size} 个文件吗？`)) return;
+        const ids = Array.from(selectedFiles);
+        
+        try {
+            const response = await fetch(`${API_BASE}/files/batch-delete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ ids })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                showToast(`成功删除 ${data.deletedCount} 个文件`);
+                selectedFiles.clear();
+                updateBatchBar();
+                fetchFileList();
+            } else {
+                showToast(data.error || '批量删除失败', true);
+            }
+        } catch (error) {
+            showToast('批量删除出错', true);
+        }
+    });
+    
+    // 修改上传函数，添加认证头
+    const originalUploadFiles = uploadFiles;
+    uploadFiles = async function(fileList, retryCount = 0) {
+        if (!authToken) {
+            showToast('请先登录', true);
+            return;
+        }
+        
+        if (!fileList || fileList.length === 0) {
+            showToast('未选择任何文件', true);
+            return;
+        }
+        
+        const allowedImage = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+        const allowedVideo = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-msvideo'];
+        const validFiles = [];
+        for (let i = 0; i < fileList.length; i++) {
+            const f = fileList[i];
+            if (allowedImage.includes(f.type) || allowedVideo.includes(f.type) || 
+                /\.(mp4|mov|webm|avi|jpg|jpeg|png|gif|webp|bmp)$/i.test(f.name)) {
+                validFiles.push(f);
+            }
+        }
+        if (validFiles.length === 0) {
+            showToast('所选文件均不是支持的图片或视频格式', true);
+            return;
+        }
+        
+        progressArea.style.display = 'block';
+        progressBar.style.width = '0%';
+        uploadInfo.innerText = `上传中 0/${validFiles.length} ...`;
+        
+        const formData = new FormData();
+        const folderPaths = [];
+        for (let i = 0; i < validFiles.length; i++) {
+            const f = validFiles[i];
+            formData.append('files', f);
+            folderPaths.push(f.webkitRelativePath || '');
+        }
+        formData.append('folderPaths', JSON.stringify(folderPaths));
+        
+        try {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${API_BASE}/upload`, true);
+            xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
+            xhr.timeout = 60000;
+            
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percent = (e.loaded / e.total) * 100;
+                    progressBar.style.width = `${percent}%`;
+                    uploadInfo.innerText = `上传中 ${Math.round(percent)}% (${validFiles.length} 个文件)`;
+                }
+            });
+            
+            xhr.onload = async () => {
+                progressArea.style.display = 'none';
+                if (xhr.status === 200) {
+                    const result = JSON.parse(xhr.responseText);
+                    if (result.success) {
+                        showToast(`成功上传 ${result.uploadedCount} 个文件！`);
+                        uploadInfo.innerText = `完成上传，共 ${result.uploadedCount} 个文件。`;
+                        await fetchFileList();
+                    } else {
+                        showToast(result.message || '上传错误', true);
+                    }
+                } else if (xhr.status === 401) {
+                    showToast('登录已过期，请重新登录', true);
+                    showLoginUI();
+                } else {
+                    let errMsg = '服务器错误';
+                    try {
+                        const errRes = JSON.parse(xhr.responseText);
+                        errMsg = errRes.error || errMsg;
+                    } catch(e) {}
+                    showToast(`上传失败: ${errMsg}`, true);
+                }
+                setTimeout(() => { uploadInfo.innerText = ''; }, 2000);
+            };
+            
+            xhr.onerror = () => {
+                progressArea.style.display = 'none';
+                showToast('网络错误，请重试', true);
+            };
+            
+            xhr.ontimeout = () => {
+                progressArea.style.display = 'none';
+                showToast('上传超时，请检查网络连接', true);
+            };
+            
+            xhr.send(formData);
+        } catch (err) {
+            progressArea.style.display = 'none';
+            showToast('上传异常: ' + err.message, true);
+        }
+    };
+    
+    // 页面加载时检查登录状态
+    checkAuthStatus();
+</script>
+</body>
+</html>
